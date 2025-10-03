@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hume AI Octave 2 Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 32px;
+        }
+
+        .form-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            flex: 1;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .audio-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        audio {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #363;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #363;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+        }
+
+        .speed-value {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 20px;
+                min-height: 90vh;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Hume AI Octave 2 Tester</h1>
+        
+        <div class="form-container">
+            <div class="left-panel">
+                <form id="ttsForm">
+                    <div class="form-group">
+                        <label for="text">
+                            <span class="status-indicator"></span>
+                            Text to Speech
+                        </label>
+                        <textarea id="text" placeholder="Enter the text you want to convert to speech..." required>Hello! This is a test of Hume AI's Octave 2 text-to-speech model. It sounds incredibly realistic and supports multiple languages with natural intonation!</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="voice">Voice Type</label>
+                        <select id="voice">
+                            <option value="">Default Voice</option>
+                            <option value="male">Male Voice</option>
+                            <option value="female">Female Voice</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="language">Language</label>
+                        <select id="language">
+                            <option value="en">🇺🇸 English</option>
+                            <option value="es">🇪🇸 Spanish</option>
+                            <option value="fr">🇫🇷 French</option>
+                            <option value="de">🇩🇪 German</option>
+                            <option value="it">🇮🇹 Italian</option>
+                            <option value="pt">🇵🇹 Portuguese</option>
+                            <option value="ja">🇯🇵 Japanese</option>
+                            <option value="ko">🇰🇷 Korean</option>
+                            <option value="zh">🇨🇳 Chinese</option>
+                            <option value="hi">🇮🇳 Hindi</option>
+                            <option value="ar">🇸🇦 Arabic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="speed">Speech Speed</label>
+                        <div class="slider-container">
+                            <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1">
+                            <span class="speed-value" id="speedValue">1.0x</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" id="generateBtn">
+                        🎤 Generate Speech
+                    </button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    Generating high-quality speech...
+                </div>
+
+                <div id="result"></div>
+            </div>
+
+            <div class="right-panel">
+                <div class="audio-section" id="audioSection" style="display: none;">
+                    <h3>🎵 Generated Audio</h3>
+                    <audio id="audioPlayer" controls style="display: none;">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <div id="audioControls"></div>
+                </div>
+
+                <div class="form-group" style="margin-top: 30px;">
+                    <label>📊 API Status</label>
+                    <div style="padding: 15px; background: rgba(40, 167, 69, 0.1); border-radius: 10px; border-left: 4px solid #28a745;">
+                        <span class="status-indicator"></span>
+                        <strong>Connected to Hume AI Octave 2</strong><br>
+                        <small>Ready to generate speech in 11 languages</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>🌟 Features</label>
+                    <div style="padding: 15px; background: rgba(102, 126, 234, 0.1); border-radius: 10px;">
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li style="margin: 8px 0;">✅ Ultra-realistic voice synthesis</li>
+                            <li style="margin: 8px 0;">✅ 11 language support</li>
+                            <li style="margin: 8px 0;">✅ Voice cloning capabilities</li>
+                            <li style="margin: 8px 0;">✅ Multi-speaker support</li>
+                            <li style="margin: 8px 0;">✅ Speed control (0.5x - 2.0x)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Built with ❤️ for Hume AI Octave 2 • Ultra-realistic TTS in 11 languages
+        </div>
+    </div>
+
+    <script>
+        // Hardcoded API credentials
+        const API_KEY = 'f3AHEE3o4K6YmKgUQdcDImUw33w1AxmrRBhEes7VBBsJyi7Y';
+
+        const form = document.getElementById('ttsForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const speedSlider = document.getElementById('speed');
+        const speedValue = document.getElementById('speedValue');
+        const audioSection = document.getElementById('audioSection');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        // Update speed display
+        speedSlider.addEventListener('input', (e) => {
+            speedValue.textContent = `${e.target.value}x`;
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const text = document.getElementById('text').value;
+            const voice = document.getElementById('voice').value;
+            const language = document.getElementById('language').value;
+            const speed = document.getElementById('speed').value;
+
+            if (!text.trim()) {
+                showError('Please enter some text to convert to speech');
+                return;
+            }
+
+            try {
+                generateBtn.disabled = true;
+                loading.style.display = 'block';
+                result.innerHTML = '';
+                audioSection.style.display = 'none';
+
+                // Prepare request body according to Hume AI API format
+                const requestBody = {
+                    utterances: [{
+                        text: text.trim()
+                    }]
+                };
+
+                // Add optional parameters to the utterance
+                if (voice && voice !== '') requestBody.utterances[0].voice = voice;
+                if (language !== 'en') requestBody.utterances[0].language = language;
+                if (speed !== '1') requestBody.utterances[0].speed = parseFloat(speed);
+
+                console.log('Sending request:', requestBody);
+
+                const response = await fetch('https://api.hume.ai/v0/tts/file', {
+                    method: 'POST',
+                    headers: {
+                        'X-Hume-Api-Key': API_KEY,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    let errorMessage;
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        errorMessage = errorData.message || errorData.error || errorData.detail || `HTTP ${response.status}`;
+                    } catch {
+                        errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+
+                // Check if response is audio
+                const contentType = response.headers.get('content-type');
+                console.log('Content-Type:', contentType);
+
+                if (contentType && contentType.includes('audio')) {
+                    const audioBlob = await response.blob();
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    showSuccess('🎉 Speech generated successfully!');
+                    showAudioPlayer(audioUrl);
+                } else {
+                    // Handle JSON response (might be a job ID or different format)
+                    const responseData = await response.json();
+                    console.log('JSON response:', responseData);
+                    
+                    if (responseData.audio_url) {
+                        showSuccess('🎉 Speech generated successfully!');
+                        showAudioPlayer(responseData.audio_url);
+                    } else {
+                        throw new Error('Unexpected response format: ' + JSON.stringify(responseData));
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showError(`❌ Error: ${error.message}`);
+            } finally {
+                generateBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        function showError(message) {
+            result.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showSuccess(message) {
+            result.innerHTML = `<div class="success">${message}</div>`;
+        }
+
+        function showAudioPlayer(audioUrl) {
+            audioSection.style.display = 'block';
+            audioPlayer.style.display = 'block';
+            audioPlayer.src = audioUrl;
+            
+            const controls = document.getElementById('audioControls');
+            controls.innerHTML = `
+                <a href="${audioUrl}" download="hume-octave2-speech.mp3" class="download-btn">
+                    📥 Download Audio
+                </a>
+            `;
+        }
+
+        // Auto-play generated audio
+        audioPlayer.addEventListener('loadeddata', () => {
+            audioPlayer.play().catch(e => {
+                console.log('Auto-play prevented by browser');
+            });
+        });
+    </script>
+</body>
+</html>
